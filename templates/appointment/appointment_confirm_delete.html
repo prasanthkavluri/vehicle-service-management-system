@@ -9,10 +9,10 @@
             <i class="fa-solid fa-triangle-exclamation fa-4x text-danger mb-4"></i>
             <h3 class="fw-bold text-dark mb-3">Delete Appointment?</h3>
             <p class="text-muted mb-4">
-                Are you sure you want to delete appointment for <strong>{{ appointment.customer.customer_name }}</strong> on <strong>{{ appointment.appointment_date }}</strong>? 
+                Are you sure you want to delete appointment for <strong>{{ appointment.customer.customer_name }}</strong> on <strong>{{ appointment.appointment_date }}</strong>?
                 This action is permanent and cannot be undone.
             </p>
-            
+
             <form method="post">
                 {% csrf_token %}
                 <div class="d-grid gap-2">

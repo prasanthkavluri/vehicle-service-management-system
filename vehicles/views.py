@@ -1,6 +1,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.core.exceptions import ObjectDoesNotExist
 from accounts.decorators import role_required
 from .models import Vehicle
 from .forms import VehicleForm, CustomerVehicleForm
@@ -15,16 +16,15 @@ from services.models import ServiceRecord
 @login_required
 @role_required('admin')
 def vehicle_list(request):
-    query = request.GET.get('q', '')
+    query = request.GET.get('q', '').strip()
+    vehicles = Vehicle.objects.select_related('customer').all()
     if query:
-        vehicles = Vehicle.objects.filter(
+        vehicles = vehicles.filter(
             Q(vehicle_number__icontains=query) |
             Q(brand__icontains=query) |
             Q(model__icontains=query) |
             Q(customer__customer_name__icontains=query)
         )
-    else:
-        vehicles = Vehicle.objects.all()
     return render(request, 'vehicles/vehicle_list.html', {
         'vehicles': vehicles,
         'query': query
@@ -41,6 +41,7 @@ def vehicle_create(request):
             form.save()
             messages.success(request, "Vehicle registered successfully.")
             return redirect('vehicles:vehicle_list')
+        messages.error(request, "Please correct the errors below.")
     else:
         form = VehicleForm()
     return render(request, 'vehicles/vehicle_form.html', {'form': form, 'title': 'Register Vehicle'})
@@ -52,7 +53,7 @@ def vehicle_create(request):
 def vehicle_detail(request, pk):
     vehicle = get_object_or_404(Vehicle, pk=pk)
     # Fetch all completed or relevant service records for this vehicle
-    service_history = ServiceRecord.objects.filter(vehicle=vehicle).order_by('-service_date')
+    service_history = ServiceRecord.objects.filter(vehicle=vehicle).select_related('technician').order_by('-service_date')
     return render(request, 'vehicles/vehicle_detail.html', {
         'vehicle': vehicle,
         'service_history': service_history
@@ -70,6 +71,7 @@ def vehicle_update(request, pk):
             form.save()
             messages.success(request, "Vehicle updated successfully.")
             return redirect('vehicles:vehicle_detail', pk=vehicle.pk)
+        messages.error(request, "Please correct the errors below.")
     else:
         form = VehicleForm(instance=vehicle)
     return render(request, 'vehicles/vehicle_form.html', {'form': form, 'title': 'Update Vehicle'})
@@ -89,16 +91,22 @@ def vehicle_delete(request, pk):
 
 # ----------------- CUSTOMER VEHICLE VIEWS -----------------
 
+def _get_customer_or_redirect(request):
+    try:
+        return request.user.customer
+    except ObjectDoesNotExist:
+        messages.error(request, "Customer profile not found.")
+        return None
+
+
 # Customer add vehicle
 @login_required
 @role_required('customer')
 def customer_vehicle_create(request):
-    try:
-        customer = request.user.customer
-    except Exception:
-        messages.error(request, "Customer profile not found.")
+    customer = _get_customer_or_redirect(request)
+    if customer is None:
         return redirect('accounts:profile')
-        
+
     if request.method == 'POST':
         form = CustomerVehicleForm(request.POST)
         if form.is_valid():
@@ -107,6 +115,7 @@ def customer_vehicle_create(request):
             vehicle.save()
             messages.success(request, "Your vehicle has been registered successfully.")
             return redirect('customers:customer_dashboard')
+        messages.error(request, "Please correct the errors below.")
     else:
         form = CustomerVehicleForm()
     return render(request, 'vehicles/vehicle_form.html', {'form': form, 'title': 'Register Your Vehicle'})
@@ -116,14 +125,12 @@ def customer_vehicle_create(request):
 @login_required
 @role_required('customer')
 def customer_vehicle_detail(request, pk):
-    try:
-        customer = request.user.customer
-    except Exception:
-        messages.error(request, "Customer profile not found.")
+    customer = _get_customer_or_redirect(request)
+    if customer is None:
         return redirect('accounts:profile')
-        
+
     vehicle = get_object_or_404(Vehicle, pk=pk, customer=customer)
-    service_history = ServiceRecord.objects.filter(vehicle=vehicle).order_by('-service_date')
+    service_history = ServiceRecord.objects.filter(vehicle=vehicle).select_related('technician').order_by('-service_date')
     return render(request, 'vehicles/vehicle_detail.html', {
         'vehicle': vehicle,
         'service_history': service_history
@@ -134,12 +141,10 @@ def customer_vehicle_detail(request, pk):
 @login_required
 @role_required('customer')
 def customer_vehicle_update(request, pk):
-    try:
-        customer = request.user.customer
-    except Exception:
-        messages.error(request, "Customer profile not found.")
+    customer = _get_customer_or_redirect(request)
+    if customer is None:
         return redirect('accounts:profile')
-        
+
     vehicle = get_object_or_404(Vehicle, pk=pk, customer=customer)
     if request.method == 'POST':
         form = CustomerVehicleForm(request.POST, instance=vehicle)
@@ -147,6 +152,7 @@ def customer_vehicle_update(request, pk):
             form.save()
             messages.success(request, "Vehicle updated successfully.")
             return redirect('customers:customer_dashboard')
+        messages.error(request, "Please correct the errors below.")
     else:
         form = CustomerVehicleForm(instance=vehicle)
     return render(request, 'vehicles/vehicle_form.html', {'form': form, 'title': 'Update Vehicle Details'})
@@ -156,12 +162,10 @@ def customer_vehicle_update(request, pk):
 @login_required
 @role_required('customer')
 def customer_vehicle_delete(request, pk):
-    try:
-        customer = request.user.customer
-    except Exception:
-        messages.error(request, "Customer profile not found.")
+    customer = _get_customer_or_redirect(request)
+    if customer is None:
         return redirect('accounts:profile')
-        
+
     vehicle = get_object_or_404(Vehicle, pk=pk, customer=customer)
     if request.method == 'POST':
         vehicle.delete()

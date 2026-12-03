@@ -8,7 +8,7 @@
         <h2 class="fw-bold"><i class="fa-solid fa-file-invoice-dollar text-warning me-2"></i>Invoices & Billing</h2>
         <p class="text-muted small">Monitor service invoice charges, client payments, and track center revenues</p>
     </div>
-    {% if user.role == 'admin' or user.role == 'service_advisor' %}
+    {% if user.role == 'admin' or user.role == 'service_advisor' or user.is_superuser %}
     <a href="{% url 'billing:invoice_create' %}" class="btn btn-primary shadow-sm">
         <i class="fa-solid fa-plus me-2"></i>Generate Invoice
     </a>
@@ -30,7 +30,7 @@
                 Pending Payment
             </a>
         </div>
-        
+
         <!-- Search -->
         <form method="get" class="d-flex gap-2">
             {% if payment_status %}
@@ -65,7 +65,7 @@
                     <td class="fw-bold">#{{ inv.id }}</td>
                     <td>{{ inv.invoice_date }}</td>
                     <td>
-                        {% if user.role == 'customer' %}
+                        {% if user.role == 'customer' and not user.is_superuser %}
                         <span class="fw-semibold text-dark">{{ inv.service_record.vehicle.customer.customer_name }}</span>
                         {% else %}
                         <a href="{% url 'customers:customer_detail' inv.service_record.vehicle.customer.pk %}" class="fw-semibold text-decoration-none text-dark">
@@ -85,7 +85,7 @@
                             <a href="{% url 'billing:invoice_detail' inv.pk %}" class="btn btn-sm btn-outline-primary" title="Details / Print">
                                 <i class="fa-solid fa-file-invoice"></i> View
                             </a>
-                            {% if user.role == 'admin' or user.role == 'service_advisor' %}
+                            {% if user.role == 'admin' or user.role == 'service_advisor' or user.is_superuser %}
                                 {% if inv.payment_status == 'pending' %}
                                 <a href="{% url 'billing:invoice_pay' inv.pk %}" class="btn btn-sm btn-success" title="Mark Paid">
                                     <i class="fa-solid fa-check"></i> Pay

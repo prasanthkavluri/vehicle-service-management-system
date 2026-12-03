@@ -9,7 +9,7 @@
         <p class="text-muted small">Monitor spare parts stock counts, supplier coordinates, and receive low-stock notifications</p>
     </div>
     <div class="d-flex gap-2">
-        {% if user.role == 'admin' or user.role == 'service_advisor' %}
+        {% if user.role == 'admin' or user.role == 'service_advisor' or user.is_superuser %}
         <a href="{% url 'inventory:parts_usage_history' %}" class="btn btn-outline-secondary shadow-sm">
             <i class="fa-solid fa-clock-rotate-left me-2"></i>Usage History
         </a>
@@ -43,7 +43,7 @@
                 Low Stock (&le; 10)
             </a>
         </div>
-        
+
         <!-- Search -->
         <form method="get" class="d-flex gap-2">
             {% if filter_low_stock %}
@@ -65,7 +65,7 @@
                     <th>Stock Available</th>
                     <th>Unit cost</th>
                     <th>Supplier Reference</th>
-                    {% if user.role == 'admin' or user.role == 'service_advisor' %}
+                    {% if user.role == 'admin' or user.role == 'service_advisor' or user.is_superuser %}
                     <th class="text-end">Actions</th>
                     {% endif %}
                 </tr>
@@ -84,7 +84,7 @@
                     </td>
                     <td class="fw-bold text-success">${{ part.price }}</td>
                     <td>{{ part.supplier|default:"-" }}</td>
-                    {% if user.role == 'admin' or user.role == 'service_advisor' %}
+                    {% if user.role == 'admin' or user.role == 'service_advisor' or user.is_superuser %}
                     <td class="text-end">
                         <div class="d-flex justify-content-end gap-2">
                             <a href="{% url 'inventory:part_update' part.pk %}" class="btn btn-sm btn-outline-secondary" title="Edit">

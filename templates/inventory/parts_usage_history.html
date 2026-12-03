@@ -37,7 +37,7 @@
                     <td class="fw-semibold">{{ usage.spare_part.part_name }}</td>
                     <td>{{ usage.quantity_used }} units</td>
                     <td>${{ usage.spare_part.price }}</td>
-                    <td class="fw-bold text-success">${{ usage.spare_part.price|multiply:usage.quantity_used }}</td>
+                    <td class="fw-bold text-success">${{ usage.spare_part.price|multiply:usage.quantity_used|floatformat:2 }}</td>
                     <td class="fw-bold text-dark">{{ usage.service_record.vehicle.vehicle_number }}</td>
                     <td><i class="fa-solid fa-user-gear me-1 text-muted"></i> {{ usage.service_record.technician.name }}</td>
                     <td class="text-end">

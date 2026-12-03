@@ -9,7 +9,7 @@ urlpatterns = [
     path('<int:pk>/', views.customer_detail, name='customer_detail'),
     path('<int:pk>/edit/', views.customer_update, name='customer_update'),
     path('<int:pk>/delete/', views.customer_delete, name='customer_delete'),
-    
+
     # Customer Portal
     path('dashboard/', views.customer_dashboard, name='customer_dashboard'),
 ]

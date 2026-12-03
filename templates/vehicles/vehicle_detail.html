@@ -9,7 +9,7 @@
         <p class="text-muted small">Overview of vehicle specifications and comprehensive service history logs</p>
     </div>
     <div class="d-flex gap-2">
-        {% if user.role == 'customer' %}
+        {% if user.role == 'customer' and not user.is_superuser %}
         <a href="{% url 'customers:customer_dashboard' %}" class="btn btn-secondary shadow-sm">
             <i class="fa-solid fa-arrow-left me-2"></i>Back to Portal
         </a>
@@ -32,7 +32,7 @@
                 <h4 class="fw-bold mb-1">{{ vehicle.brand }} {{ vehicle.model }}</h4>
                 <span class="badge bg-dark">{{ vehicle.vehicle_number }}</span>
             </div>
-            
+
             <div class="row pt-2">
                 <div class="col-6 mb-3">
                     <label class="text-muted small d-block">Mfg. Year</label>
@@ -44,7 +44,7 @@
                 </div>
                 <div class="col-12 mb-3">
                     <label class="text-muted small d-block">Registered Owner</label>
-                    {% if user.role == 'customer' %}
+                    {% if user.role == 'customer' and not user.is_superuser %}
                     <span class="fw-semibold text-dark">{{ vehicle.customer.customer_name }}</span>
                     {% else %}
                     <a href="{% url 'customers:customer_detail' vehicle.customer.pk %}" class="fw-bold text-decoration-none text-primary">
@@ -55,12 +55,12 @@
             </div>
         </div>
     </div>
-    
+
     <!-- Service History Panel -->
     <div class="col-lg-8 mb-4">
         <div class="card border-0 shadow-sm p-4 h-100">
             <h4 class="fw-bold mb-4"><i class="fa-solid fa-clock-rotate-left text-warning me-2"></i>Service History & Repairs</h4>
-            
+
             <div class="table-responsive">
                 <table class="table align-middle">
                     <thead>

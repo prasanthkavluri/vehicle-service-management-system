@@ -17,7 +17,7 @@
                     <h3 class="fw-bold text-white mb-2" style="font-family: 'Outfit', sans-serif;">Precision Workshop Operations</h3>
                     <p class="text-white-50 small mb-0">Authorized technician, advisor, and customer portal for comprehensive service logs and billing.</p>
                 </div>
-                
+
                 <div class="auth-visual-content">
                     <div class="p-3 rounded-3" style="background: rgba(11, 15, 25, 0.75); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.12);">
                         <div class="d-flex align-items-center gap-2 text-white small mb-1">
@@ -28,7 +28,7 @@
                     </div>
                 </div>
             </div>
-            
+
             <!-- Right Form Side -->
             <div class="col-md-7 p-4 p-lg-5 bg-white d-flex flex-column justify-content-center">
                 <div class="mb-4">
@@ -38,7 +38,7 @@
                     </div>
                     <p class="text-muted small">Enter your credentials to access the AUTO-SERV command center.</p>
                 </div>
-                
+
                 <form method="post">
                     {% csrf_token %}
                     <div class="mb-3">
@@ -48,7 +48,7 @@
                             <input type="text" name="username" class="form-control" id="username" placeholder="e.g. jdoe_admin" required autofocus>
                         </div>
                     </div>
-                    
+
                     <div class="mb-4">
                         <label for="password" class="form-label fw-semibold small text-secondary">Security Password</label>
                         <div class="input-group">
@@ -56,14 +56,14 @@
                             <input type="password" name="password" class="form-control" id="password" placeholder="Enter account password" required>
                         </div>
                     </div>
-                    
+
                     <button type="submit" class="btn btn-primary w-100 py-3 shadow-sm">
                         <i class="fa-solid fa-arrow-right-to-bracket me-2"></i>Sign In to Dashboard
                     </button>
                 </form>
-                
+
                 <div class="text-center mt-4 pt-3 border-top small text-muted">
-                    New customer? 
+                    New customer?
                     <a href="{% url 'accounts:register' %}" class="fw-bold text-decoration-none ms-1" style="color: var(--primary-color);">Create an Account</a>
                 </div>
             </div>

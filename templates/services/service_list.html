@@ -31,7 +31,7 @@
                 Completed
             </a>
         </div>
-        
+
         <!-- Search -->
         <form method="get" class="d-flex gap-2">
             {% if status_filter %}
@@ -81,7 +81,7 @@
                             <a href="{% url 'services:service_update' service.pk %}" class="btn btn-sm btn-outline-secondary" title="Edit">
                                 <i class="fa-solid fa-pen"></i> Edit
                             </a>
-                            {% if user.role == 'admin' or user.role == 'service_advisor' %}
+                            {% if user.role == 'admin' or user.role == 'service_advisor' or user.is_superuser %}
                             <a href="{% url 'services:service_delete' service.pk %}" class="btn btn-sm btn-outline-danger" title="Delete">
                                 <i class="fa-solid fa-trash"></i>
                             </a>

@@ -1,10 +1,9 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm, UserChangeForm
+from django.contrib.auth.forms import UserCreationForm
 from .models import User
 
-# Custom creation form incorporating extra fields
+# Custom creation form incorporating extra fields (Customer self-registration)
 class CustomUserCreationForm(UserCreationForm):
-    role = forms.ChoiceField(choices=User.ROLE_CHOICES, required=True, widget=forms.Select(attrs={'class': 'form-select'}))
     phone = forms.CharField(max_length=15, required=False, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Phone Number'}))
     address = forms.CharField(required=False, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Address'}))
     email = forms.EmailField(required=True, widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Email'}))
@@ -13,7 +12,7 @@ class CustomUserCreationForm(UserCreationForm):
 
     class Meta(UserCreationForm.Meta):
         model = User
-        fields = UserCreationForm.Meta.fields + ('role', 'email', 'first_name', 'last_name', 'phone', 'address')
+        fields = UserCreationForm.Meta.fields + ('email', 'first_name', 'last_name', 'phone', 'address')
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -21,11 +20,11 @@ class CustomUserCreationForm(UserCreationForm):
             existing_class = field.widget.attrs.get('class', '')
             if 'form-control' not in existing_class and 'form-select' not in existing_class:
                 field.widget.attrs['class'] = f"{existing_class} form-control".strip()
-            
+
             # Suppress verbose default help texts
             if field_name in ['username', 'password1', 'password2']:
                 field.help_text = ""
-            
+
             if field_name == 'username':
                 field.widget.attrs['placeholder'] = 'Username'
             elif field_name == 'password1':
@@ -44,7 +43,10 @@ class CustomUserCreationForm(UserCreationForm):
 
     def save(self, commit=True):
         user = super().save(commit=False)
-        user.role = self.cleaned_data.get('role', 'customer')
+        # Public registration always assigns the customer role without staff/superuser privileges
+        user.role = 'customer'
+        user.is_staff = False
+        user.is_superuser = False
         if commit:
             user.save()
         return user

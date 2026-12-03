@@ -210,13 +210,19 @@
 
           <!-- Password Reveal -->
           <td>
+            {% if is_debug %}
             <div class="pw-field">
               <span class="pw-value" id="pw-val-{{ u.pk }}">&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;</span>
               <button class="pw-toggle" title="Show / Hide password"
-                      onclick="togglePw({{ u.pk }}, '{{ u.username }}')">
+                      onclick="togglePw({{ u.pk }}, '{{ u.username|escapejs }}')">
                 <i class="fa-solid fa-eye" id="pw-icon-{{ u.pk }}"></i>
               </button>
             </div>
+            {% else %}
+            <span class="badge bg-secondary bg-opacity-25 text-light border border-secondary border-opacity-25">
+              <i class="fa-solid fa-lock me-1"></i>Protected (Hashed)
+            </span>
+            {% endif %}
           </td>
         </tr>
         {% empty %}
@@ -232,22 +238,24 @@
   </div>
 </div>
 
+{% if is_debug %}
 <!-- Security Notice -->
 <div class="mt-4 p-3 rounded-3" style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);color:#fbbf24;font-size:.82rem;">
   <i class="fa-solid fa-triangle-exclamation me-2"></i>
   <strong>Security Notice:</strong> The passwords displayed here are <em>default demo passwords</em>
   set by <code style="color:#fde68a;">populate_data.py</code>
   (<code style="color:#fde68a;">password123</code> for all seeded accounts).
-  Django stores passwords as secure hashes — this page only reveals the known demo values for convenience.
+  Django stores passwords as secure hashes — this page only reveals the known demo values in debug mode.
   <strong>Change all passwords before deploying to production.</strong>
 </div>
+{% endif %}
 
 {% endblock %}
 
-
 {% block extra_js %}
 <script>
-  // Known demo passwords keyed by username (from populate_data.py)
+  {% if is_debug %}
+  // Known demo passwords keyed by username (from populate_data.py) — shown in local debug mode only
   const DEMO_PASSWORDS = {
     'customer1': 'password123',
     'customer2': 'password123',
@@ -272,6 +280,7 @@
       revealed[pk]      = true;
     }
   }
+  {% endif %}
 
   function filterUsers(query) {
     const q = query.toLowerCase();

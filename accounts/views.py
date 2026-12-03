@@ -1,57 +1,47 @@
 from django.shortcuts import render, redirect
-from django.contrib.auth import login as auth_login, logout as auth_logout
+from django.conf import settings
+from django.contrib.auth import logout as auth_logout
 from django.contrib.auth.views import LoginView
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.db import transaction
 from .forms import CustomUserCreationForm, UserProfileForm
 from .decorators import role_required
 from .models import User
 from customers.models import Customer
+from technicians.models import Technician
 
 # Custom login view utilizing standard template
 class CustomLoginView(LoginView):
     template_name = 'accounts/login.html'
-    
+    redirect_authenticated_user = True
+
     def form_invalid(self, form):
         messages.error(self.request, "Invalid username or password.")
         return super().form_invalid(form)
 
 
-# User registration view
+# User registration view (Customer self-registration)
 def register(request):
     if request.user.is_authenticated:
         return redirect('accounts:login_redirect')
-        
+
     if request.method == 'POST':
         form = CustomUserCreationForm(request.POST)
         if form.is_valid():
-            user = form.save()
-            # Automatically create a linked profile depending on the selected role
-            if user.role == 'customer':
-                Customer.objects.create(
+            with transaction.atomic():
+                user = form.save()
+                full_name = f"{user.first_name} {user.last_name}".strip() or user.username
+                Customer.objects.get_or_create(
                     user=user,
-                    customer_name=f"{user.first_name} {user.last_name}",
-                    phone=user.phone or '',
-                    email=user.email or '',
-                    address=user.address or ''
+                    defaults={
+                        'customer_name': full_name,
+                        'phone': user.phone or '',
+                        'email': user.email or '',
+                        'address': user.address or '',
+                    }
                 )
-            elif user.role == 'technician':
-                from technicians.models import Technician
-                Technician.objects.create(
-                    user=user,
-                    name=f"{user.first_name} {user.last_name}",
-                    specialization="General Diagnostics",
-                    phone=user.phone or '',
-                    experience=1
-                )
-            elif user.role == 'admin':
-                user.is_staff = True
-                user.is_superuser = True
-                user.save()
-            elif user.role == 'service_advisor':
-                user.is_staff = True
-                user.save()
-                
+
             messages.success(request, "Registration successful! You can now log in.")
             return redirect('accounts:login')
         else:
@@ -88,29 +78,38 @@ def profile(request):
         form = UserProfileForm(request.POST, instance=user)
         if form.is_valid():
             form.save()
-            
-            # Sync with Customer/Technician profiles if they exist
+            full_name = f"{user.first_name} {user.last_name}".strip() or user.username
+
+            # Sync or create Customer/Technician profiles if they exist
             if user.role == 'customer':
-                try:
-                    customer = user.customer
-                    customer.customer_name = f"{user.first_name} {user.last_name}"
-                    customer.phone = user.phone or ''
-                    customer.email = user.email or ''
-                    customer.address = user.address or ''
-                    customer.save()
-                except Customer.DoesNotExist:
-                    pass
+                Customer.objects.update_or_create(
+                    user=user,
+                    defaults={
+                        'customer_name': full_name,
+                        'phone': user.phone or '',
+                        'email': user.email or '',
+                        'address': user.address or ''
+                    }
+                )
             elif user.role == 'technician':
-                try:
-                    tech = user.technician
-                    tech.name = f"{user.first_name} {user.last_name}"
+                tech, created = Technician.objects.get_or_create(
+                    user=user,
+                    defaults={
+                        'name': full_name,
+                        'phone': user.phone or '',
+                        'specialization': 'General Diagnostics',
+                        'experience': 1
+                    }
+                )
+                if not created:
+                    tech.name = full_name
                     tech.phone = user.phone or ''
                     tech.save()
-                except Exception:
-                    pass
-                    
+
             messages.success(request, "Profile updated successfully.")
             return redirect('accounts:profile')
+        else:
+            messages.error(request, "Please correct the errors below.")
     else:
         form = UserProfileForm(instance=user)
     return render(request, 'accounts/profile.html', {'form': form})
@@ -121,4 +120,4 @@ def profile(request):
 @role_required('admin')
 def user_list(request):
     users = User.objects.all().order_by('role', 'username')
-    return render(request, 'accounts/user_list.html', {'users': users})
+    return render(request, 'accounts/user_list.html', {'users': users, 'is_debug': settings.DEBUG})

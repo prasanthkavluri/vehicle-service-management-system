@@ -13,18 +13,11 @@
                     <p class="text-muted small mb-0">Record spare part specifications, price listings, and suppliers.</p>
                 </div>
             </div>
-            
+
             <form method="post">
                 {% csrf_token %}
-                <div class="row">
-                    {% for field in form %}
-                    <div class="col-md-12 mb-3">
-                        <label for="{{ field.id_for_label }}" class="form-label fw-semibold small">{{ field.label }}</label>
-                        {{ field }}
-                    </div>
-                    {% endfor %}
-                </div>
-                
+                {% include 'includes/form_fields.html' with col_class='col-md-12' %}
+
                 <div class="mt-4 pt-3 border-top d-flex gap-3">
                     <button type="submit" class="btn btn-primary shadow-sm">
                         <i class="fa-solid fa-floppy-disk me-2"></i>Save Spare Part

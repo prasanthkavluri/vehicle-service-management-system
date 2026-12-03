@@ -9,12 +9,17 @@ class InvoiceForm(forms.ModelForm):
         fields = ['service_record', 'service_charges', 'invoice_date', 'payment_status']
         widgets = {
             'service_record': forms.Select(attrs={'class': 'form-control'}),
-            'service_charges': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': 'e.g. 50.00'}),
-            'invoice_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'service_charges': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0', 'placeholder': 'e.g. 50.00'}),
+            'invoice_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}, format='%Y-%m-%d'),
             'payment_status': forms.Select(attrs={'class': 'form-control'}),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Limit to service records that don't have an invoice yet, or completed service records
-        self.fields['service_record'].queryset = ServiceRecord.objects.all()
+        self.fields['service_record'].queryset = ServiceRecord.objects.select_related('vehicle', 'vehicle__customer').all()
+
+    def clean_service_charges(self):
+        charges = self.cleaned_data.get('service_charges')
+        if charges is not None and charges < 0:
+            raise forms.ValidationError("Service charges cannot be negative.")
+        return charges

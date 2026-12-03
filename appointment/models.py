@@ -11,7 +11,7 @@ class Appointment(models.Model):
         ('completed', 'Completed'),
         ('cancelled', 'Cancelled'),
     )
-    
+
     SERVICE_CHOICES = (
         ('general', 'General Maintenance'),
         ('oil_change', 'Oil & Filter Change'),
@@ -22,7 +22,7 @@ class Appointment(models.Model):
         ('electrical', 'Electrical Diagnostics'),
         ('bodywork', 'Body Repair & Detailing'),
     )
-    
+
     customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name='appointments')
     vehicle = models.ForeignKey(Vehicle, on_delete=models.CASCADE, related_name='appointments')
     appointment_date = models.DateTimeField()

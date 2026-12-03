@@ -42,6 +42,7 @@ def customer_create(request):
             form.save()
             messages.success(request, "Customer created successfully.")
             return redirect('customers:customer_list')
+        messages.error(request, "Please correct the errors below.")
     else:
         form = CustomerForm()
     return render(request, 'customers/customer_form.html', {'form': form, 'title': 'Add Customer'})
@@ -55,7 +56,7 @@ def customer_detail(request, pk):
     vehicles = Vehicle.objects.filter(customer=customer)
     appointments = Appointment.objects.filter(customer=customer).order_by('-appointment_date')
     invoices = Invoice.objects.filter(service_record__vehicle__customer=customer).order_by('-invoice_date')
-    
+
     return render(request, 'customers/customer_detail.html', {
         'customer': customer,
         'vehicles': vehicles,
@@ -75,6 +76,7 @@ def customer_update(request, pk):
             form.save()
             messages.success(request, "Customer details updated successfully.")
             return redirect('customers:customer_detail', pk=customer.pk)
+        messages.error(request, "Please correct the errors below.")
     else:
         form = CustomerForm(instance=customer)
     return render(request, 'customers/customer_form.html', {'form': form, 'title': 'Update Customer'})
@@ -104,11 +106,11 @@ def customer_dashboard(request):
     except Customer.DoesNotExist:
         messages.error(request, "Your account does not have a linked Customer profile.")
         return redirect('accounts:profile')
-        
+
     vehicles = Vehicle.objects.filter(customer=customer)
     appointments = Appointment.objects.filter(customer=customer).order_by('-appointment_date')
     invoices = Invoice.objects.filter(service_record__vehicle__customer=customer).order_by('-invoice_date')
-    
+
     return render(request, 'customers/customer_dashboard.html', {
         'customer': customer,
         'vehicles': vehicles,

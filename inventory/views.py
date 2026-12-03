@@ -15,21 +15,21 @@ from services.models import PartsUsage
 def part_list(request):
     query = request.GET.get('q', '')
     filter_low_stock = request.GET.get('low_stock', '')
-    
+
     parts = SparePart.objects.all().order_by('part_name')
-    
+
     if query:
         parts = parts.filter(
             Q(part_name__icontains=query) |
             Q(supplier__icontains=query)
         )
-        
+
     if filter_low_stock == 'true':
         parts = parts.filter(quantity__lte=10)
-        
+
     # Count how many parts are low in stock (quantity <= 10)
     low_stock_count = SparePart.objects.filter(quantity__lte=10).count()
-    
+
     return render(request, 'inventory/part_list.html', {
         'parts': parts,
         'query': query,
@@ -48,6 +48,7 @@ def part_create(request):
             form.save()
             messages.success(request, "Spare part added to inventory.")
             return redirect('inventory:part_list')
+        messages.error(request, "Please correct the errors below.")
     else:
         form = SparePartForm()
     return render(request, 'inventory/part_form.html', {'form': form, 'title': 'Add Spare Part'})
@@ -64,6 +65,7 @@ def part_update(request, pk):
             form.save()
             messages.success(request, "Inventory stock details updated.")
             return redirect('inventory:part_list')
+        messages.error(request, "Please correct the errors below.")
     else:
         form = SparePartForm(instance=part)
     return render(request, 'inventory/part_form.html', {'form': form, 'title': 'Update Spare Part'})

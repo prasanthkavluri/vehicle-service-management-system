@@ -1,8 +1,10 @@
+from functools import wraps
 from django.core.exceptions import PermissionDenied
 
 # Custom decorator to check if user has required roles
 def role_required(*roles):
     def decorator(view_func):
+        @wraps(view_func)
         def _wrapped_view(request, *args, **kwargs):
             if request.user.is_authenticated:
                 allowed_roles = list(roles)

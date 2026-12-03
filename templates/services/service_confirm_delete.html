@@ -9,10 +9,10 @@
             <i class="fa-solid fa-triangle-exclamation fa-4x text-danger mb-4"></i>
             <h3 class="fw-bold text-dark mb-3">Delete Service Record?</h3>
             <p class="text-muted mb-4">
-                Are you sure you want to delete service record for vehicle <strong>{{ service_record.vehicle.vehicle_number }}</strong> on <strong>{{ service_record.service_date }}</strong>? 
+                Are you sure you want to delete service record for vehicle <strong>{{ service_record.vehicle.vehicle_number }}</strong> on <strong>{{ service_record.service_date }}</strong>?
                 Deleting this record will also remove associated spare parts usages and billing items. This action is irreversible.
             </p>
-            
+
             <form method="post">
                 {% csrf_token %}
                 <div class="d-grid gap-2">

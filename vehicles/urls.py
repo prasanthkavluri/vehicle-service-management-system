@@ -10,7 +10,7 @@ urlpatterns = [
     path('<int:pk>/', views.vehicle_detail, name='vehicle_detail'),
     path('<int:pk>/edit/', views.vehicle_update, name='vehicle_update'),
     path('<int:pk>/delete/', views.vehicle_delete, name='vehicle_delete'),
-    
+
     # Customer URLs
     path('customer/add/', views.customer_vehicle_create, name='customer_vehicle_create'),
     path('customer/<int:pk>/', views.customer_vehicle_detail, name='customer_vehicle_detail'),

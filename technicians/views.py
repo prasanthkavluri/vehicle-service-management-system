@@ -35,6 +35,7 @@ def technician_create(request):
             form.save()
             messages.success(request, "Technician added successfully.")
             return redirect('technicians:technician_list')
+        messages.error(request, "Please correct the errors below.")
     else:
         form = TechnicianForm()
     return render(request, 'technicians/technician_form.html', {'form': form, 'title': 'Add Technician'})
@@ -51,6 +52,7 @@ def technician_update(request, pk):
             form.save()
             messages.success(request, "Technician details updated successfully.")
             return redirect('technicians:technician_list')
+        messages.error(request, "Please correct the errors below.")
     else:
         form = TechnicianForm(instance=tech)
     return render(request, 'technicians/technician_form.html', {'form': form, 'title': 'Update Technician'})
@@ -79,10 +81,10 @@ def technician_dashboard(request):
     except Technician.DoesNotExist:
         messages.error(request, "Your account does not have a linked Technician profile.")
         return redirect('accounts:profile')
-        
+
     active_services = ServiceRecord.objects.filter(technician=tech).exclude(status='completed').order_by('-service_date')
     completed_services = ServiceRecord.objects.filter(technician=tech, status='completed').order_by('-service_date')
-    
+
     return render(request, 'technicians/technician_dashboard.html', {
         'technician': tech,
         'active_services': active_services,
