@@ -52,6 +52,18 @@ class CustomUserCreationForm(UserCreationForm):
         return user
 
 
+# Superadmin-only form to create a Service Advisor account
+class ServiceAdvisorCreationForm(CustomUserCreationForm):
+    def save(self, commit=True):
+        user = super(CustomUserCreationForm, self).save(commit=False)
+        user.role = 'service_advisor'
+        user.is_staff = True
+        user.is_superuser = False
+        if commit:
+            user.save()
+        return user
+
+
 # Form for updating user profiles
 class UserProfileForm(forms.ModelForm):
     class Meta:

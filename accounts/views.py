@@ -5,8 +5,8 @@ from django.contrib.auth.views import LoginView
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db import transaction
-from .forms import CustomUserCreationForm, UserProfileForm
-from .decorators import role_required
+from .forms import CustomUserCreationForm, UserProfileForm, ServiceAdvisorCreationForm
+from .decorators import role_required, superuser_required
 from .models import User
 from customers.models import Customer
 from technicians.models import Technician
@@ -121,3 +121,25 @@ def profile(request):
 def user_list(request):
     users = User.objects.all().order_by('role', 'username')
     return render(request, 'accounts/user_list.html', {'users': users, 'is_debug': settings.DEBUG})
+
+
+# Superuser-only: Create a new Service Advisor account
+@login_required
+@superuser_required
+def service_advisor_create(request):
+    if request.method == 'POST':
+        form = ServiceAdvisorCreationForm(request.POST)
+        if form.is_valid():
+            advisor = form.save()
+            messages.success(
+                request,
+                f"Service Advisor '{advisor.username}' created successfully. They can now log in to the Service Advisor dashboard."
+            )
+            return redirect('accounts:user_list')
+        messages.error(request, "Please correct the errors below.")
+    else:
+        form = ServiceAdvisorCreationForm()
+    return render(request, 'accounts/service_advisor_form.html', {
+        'form': form,
+        'title': 'Add Service Advisor',
+    })

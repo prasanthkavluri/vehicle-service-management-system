@@ -111,3 +111,53 @@ class AccountsAuthTests(TestCase):
         resp = self.client.get(reverse('accounts:user_list'))
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, 'tech_acc')
+
+    def test_superadmin_only_service_advisor_create_and_dashboard_login(self):
+        advisor = User.objects.create_user(
+            username='existing_advisor',
+            email='existing_adv@test.com',
+            password='StrongPassword123!',
+            role='service_advisor',
+            is_staff=True,
+        )
+        # Non-superusers (even existing service advisors and technicians) get 403
+        for non_super in (advisor, self.tech_user):
+            self.client.force_login(non_super)
+            self.assertEqual(self.client.get(reverse('accounts:service_advisor_create')).status_code, 403)
+            self.assertEqual(self.client.post(reverse('accounts:service_advisor_create'), {
+                'username': 'blocked_adv',
+                'email': 'blocked@test.com',
+                'first_name': 'Blocked',
+                'last_name': 'Adv',
+                'password1': 'AdvisorPass789!',
+                'password2': 'AdvisorPass789!',
+            }).status_code, 403)
+
+        # Superadmin creates a new Service Advisor
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.get(reverse('accounts:service_advisor_create')).status_code, 200)
+        resp = self.client.post(reverse('accounts:service_advisor_create'), {
+            'username': 'new_advisor',
+            'email': 'new_advisor@test.com',
+            'first_name': 'Maya',
+            'last_name': 'Lin',
+            'phone': '555-7000',
+            'address': 'Front Desk',
+            'password1': 'AdvisorPass789!',
+            'password2': 'AdvisorPass789!',
+        })
+        self.assertRedirects(resp, reverse('accounts:user_list'))
+        new_adv = User.objects.get(username='new_advisor')
+        self.assertEqual(new_adv.role, 'service_advisor')
+        self.assertTrue(new_adv.is_staff)
+        self.assertFalse(new_adv.is_superuser)
+
+        # Newly created Service Advisor logs in and opens the Service Advisor dashboard (/dashboard/)
+        adv_client = Client()
+        login_resp = adv_client.post(reverse('accounts:login'), {
+            'username': 'new_advisor',
+            'password': 'AdvisorPass789!',
+        }, follow=True)
+        self.assertRedirects(login_resp, reverse('dashboard:index'))
+        # Service Advisor cannot access the superadmin-only creation page
+        self.assertEqual(adv_client.get(reverse('accounts:service_advisor_create')).status_code, 403)

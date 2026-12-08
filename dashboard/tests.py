@@ -161,13 +161,51 @@ class DashboardTests(TestCase):
         self.assertEqual(appt.status, 'approved')
 
         # 4. Technician & Inventory CRUD
-        self.client.post(reverse('technicians:technician_create'), {
+        resp = self.client.post(reverse('technicians:technician_create'), {
             'name': 'Extra Tech',
             'specialization': 'AC',
             'phone': '555-7777',
             'experience': 3,
+            'username': 'extra_tech',
+            'email': 'extratech@example.com',
+            'password': 'TechPassword123!',
+            'confirm_password': 'TechPassword123!',
         })
-        self.assertTrue(Technician.objects.filter(name='Extra Tech').exists())
+        self.assertRedirects(resp, reverse('technicians:technician_list'))
+        extra_tech = Technician.objects.get(name='Extra Tech')
+        self.assertIsNotNone(extra_tech.user)
+        self.assertEqual(extra_tech.user.username, 'extra_tech')
+        self.assertEqual(extra_tech.user.role, 'technician')
+        self.assertFalse(extra_tech.user.is_staff)
+        self.assertFalse(extra_tech.user.is_superuser)
+
+        # Verify newly created technician can log in and open Technician Dashboard only
+        tech_client = Client()
+        login_resp = tech_client.post(reverse('accounts:login'), {
+            'username': 'extra_tech',
+            'password': 'TechPassword123!',
+        }, follow=True)
+        self.assertRedirects(login_resp, reverse('technicians:technician_dashboard'))
+        self.assertEqual(tech_client.get(reverse('dashboard:index')).status_code, 403)
+        self.assertEqual(tech_client.get(reverse('technicians:technician_create')).status_code, 403)
+
+        # Admin updates technician password and new password works
+        self.client.post(reverse('technicians:technician_update', kwargs={'pk': extra_tech.pk}), {
+            'name': 'Extra Tech',
+            'specialization': 'AC & Cooling',
+            'phone': '555-7778',
+            'experience': 4,
+            'username': 'extra_tech',
+            'email': 'extratech@example.com',
+            'password': 'NewTechPassword456!',
+            'confirm_password': 'NewTechPassword456!',
+        })
+        tech_client2 = Client()
+        login_resp2 = tech_client2.post(reverse('accounts:login'), {
+            'username': 'extra_tech',
+            'password': 'NewTechPassword456!',
+        }, follow=True)
+        self.assertRedirects(login_resp2, reverse('technicians:technician_dashboard'))
 
         self.client.post(reverse('inventory:part_create'), {
             'part_name': 'Synthetic Oil',

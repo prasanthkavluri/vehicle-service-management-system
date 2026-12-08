@@ -20,6 +20,7 @@
             <thead>
                 <tr>
                     <th>Technician Name</th>
+                    <th>Login Username</th>
                     <th>Specialization</th>
                     <th>Phone</th>
                     <th>Experience</th>
@@ -31,6 +32,13 @@
                 {% for tech in technicians %}
                 <tr>
                     <td class="fw-bold text-dark">{{ tech.name }}</td>
+                    <td>
+                        {% if tech.user %}
+                        <code>{{ tech.user.username }}</code>
+                        {% else %}
+                        <span class="badge bg-light text-muted border">No Login</span>
+                        {% endif %}
+                    </td>
                     <td><span class="badge bg-secondary">{{ tech.specialization }}</span></td>
                     <td>{{ tech.phone }}</td>
                     <td>{{ tech.experience }} Years</td>
@@ -54,7 +62,7 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="6" class="text-center py-5 text-muted">
+                    <td colspan="7" class="text-center py-5 text-muted">
                         <i class="fa-solid fa-circle-info fa-2x mb-2"></i>
                         <p class="mb-0">No technicians registered in the roster.</p>
                     </td>

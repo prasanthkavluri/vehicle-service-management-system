@@ -63,6 +63,11 @@
                 <a href="{% url 'accounts:user_list' %}" class="nav-link {% if request.resolver_match.url_name == 'user_list' %}active{% endif %}">
                     <i class="fa-solid fa-users-gear"></i> User Accounts
                 </a>
+                {% if user.is_superuser %}
+                <a href="{% url 'accounts:service_advisor_create' %}" class="nav-link {% if request.resolver_match.url_name == 'service_advisor_create' %}active{% endif %}">
+                    <i class="fa-solid fa-headset"></i> Add Service Advisor
+                </a>
+                {% endif %}
 
                 <!-- TECHNICIAN SIDEBAR -->
                 {% elif user.role == 'technician' %}

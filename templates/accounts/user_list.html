@@ -114,8 +114,15 @@
     <h1><i class="fa-solid fa-users-gear me-2 brand-gear" style="color:var(--primary-color);"></i>User Account Management</h1>
     <p>View all system user accounts, roles, and credential information.</p>
   </div>
-  <div class="header-icon">
-    <i class="fa-solid fa-shield-halved"></i>
+  <div class="d-flex align-items-center gap-3">
+    {% if user.is_superuser %}
+    <a href="{% url 'accounts:service_advisor_create' %}" class="btn btn-primary shadow-sm">
+      <i class="fa-solid fa-headset me-2"></i>Add Service Advisor
+    </a>
+    {% endif %}
+    <div class="header-icon">
+      <i class="fa-solid fa-shield-halved"></i>
+    </div>
   </div>
 </div>
 

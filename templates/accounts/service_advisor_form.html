@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} | AUTO-SERV{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-9 col-lg-8">
+        <div class="form-card shadow-lg">
+            <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+                <i class="fa-solid fa-headset fa-3x text-warning"></i>
+                <div>
+                    <h3 class="fw-bold mb-0">{{ title }}</h3>
+                    <p class="text-muted small mb-0">Superadmin-only form to create a Service Advisor account for the workshop dashboard.</p>
+                </div>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                {% include 'includes/form_fields.html' with col_class='col-md-6' %}
+
+                <div class="mt-4 pt-3 border-top d-flex gap-3">
+                    <button type="submit" class="btn btn-primary shadow-sm">
+                        <i class="fa-solid fa-user-plus me-2"></i>Create Service Advisor
+                    </button>
+                    <a href="{% url 'accounts:user_list' %}" class="btn btn-outline-secondary">
+                        <i class="fa-solid fa-arrow-left me-2"></i>Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
